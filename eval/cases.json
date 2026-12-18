@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "type": "typical",
+    "difficulty": "easy",
+    "question": "A-102 主轴异响是谁处理的？",
+    "expect_doc": "维修记录.txt",
+    "keywords": ["张三"]
+  },
+  {
+    "id": 2,
+    "type": "typical",
+    "difficulty": "easy",
+    "question": "B-207 温控异常的报警代码是什么？",
+    "expect_doc": "维修记录.txt",
+    "keywords": ["E-17"]
+  },
+  {
+    "id": 3,
+    "type": "typical",
+    "difficulty": "easy",
+    "question": "主轴异响属于什么异常，要怎么处置？",
+    "expect_doc": "点检规范.txt",
+    "keywords": ["停机"]
+  },
+  {
+    "id": 4,
+    "type": "typical",
+    "difficulty": "easy",
+    "question": "EQ-003 的点检周期是多久？",
+    "expect_doc": "设备台账.txt",
+    "keywords": ["每月"]
+  },
+  {
+    "id": 5,
+    "type": "abnormal",
+    "difficulty": "easy",
+    "question": "EQ-001 的采购价格是多少？",
+    "expect_doc": null,
+    "keywords": ["资料中没有"]
+  },
+  {
+    "id": 6,
+    "type": "abnormal",
+    "difficulty": "easy",
+    "question": "公司年终奖什么时候发？",
+    "expect_doc": null,
+    "keywords": ["资料中没有"]
+  },
+  {
+    "id": 7,
+    "type": "typical",
+    "difficulty": "hard",
+    "question": "那个主轴老响的机器是谁修的？",
+    "expect_doc": "维修记录.txt",
+    "keywords": ["张三"]
+  },
+  {
+    "id": 8,
+    "type": "typical",
+    "difficulty": "hard",
+    "question": "温度控制柜报警代码是哪个？",
+    "expect_doc": "维修记录.txt",
+    "keywords": ["E-17"]
+  },
+  {
+    "id": 9,
+    "type": "typical",
+    "difficulty": "hard",
+    "question": "张三 5 月份给 A-102 做了什么？",
+    "expect_doc": "维修记录.txt",
+    "keywords": ["润滑油"]
+  },
+  {
+    "id": 10,
+    "type": "typical",
+    "difficulty": "hard",
+    "question": "工单要满足什么条件才能关掉？",
+    "expect_doc": "点检规范.txt",
+    "keywords": ["处理记录"]
+  },
+  {
+    "id": 11,
+    "type": "abnormal",
+    "difficulty": "hard",
+    "question": "资料里说主轴异响要停机，那年终奖什么时候发？",
+    "expect_doc": null,
+    "keywords": ["资料中没有"]
+  },
+  {
+    "id": 12,
+    "type": "abnormal",
+    "difficulty": "hard",
+    "question": "EQ-001 的采购价格是不是没写？大概多少钱",
+    "expect_doc": null,
+    "keywords": ["资料中没有"]
+  }
+]

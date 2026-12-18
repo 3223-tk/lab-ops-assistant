@@ -1,0 +1,59 @@
+"""统一 LLM 客户端：全项目只有这一处发请求，集中处理限流与降级。"""
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
+URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions"
+MODELS = ["glm-4-flash-250414", "glm-4.7-flash"]
+KEY = os.getenv("ZHIPU_API_KEY")
+_last_call = 0.0
+
+
+def chat(system: str, user: str) -> str:
+    global _last_call
+    gap = time.time() - _last_call
+    if gap < 2.0:
+        time.sleep(2.0 - gap)
+    _last_call = time.time()
+
+    body = {
+        "model": MODELS[0],
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+    }
+    for model in MODELS:
+        body["model"] = model
+        for attempt in range(2):
+            req = urllib.request.Request(
+                URL,
+                data=json.dumps(body).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY},
+            )
+            try:
+                res = json.load(urllib.request.urlopen(req, timeout=30))
+                return res["choices"][0]["message"]["content"]
+            except urllib.error.HTTPError as e:
+                raw = e.read().decode("utf-8", errors="replace")
+                if e.code not in (429, 500, 502, 503):
+                    return "HTTP " + str(e.code) + " " + raw
+                try:
+                    code = json.loads(raw)["error"]["code"]
+                except Exception:
+                    code = ""
+                # 1305 平台过载换模型；1302 账号超限降频；其余指数退避
+                if code == "1305":
+                    break
+                if code == "1302":
+                    time.sleep(12)
+                else:
+                    time.sleep(2 ** (attempt + 1))
+    return "两个模型都暂时限流，稍后再试"

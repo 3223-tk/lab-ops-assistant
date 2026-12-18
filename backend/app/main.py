@@ -1,0 +1,172 @@
+import os
+from pathlib import Path
+
+import pymysql
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi.responses import JSONResponse
+from pymysql.cursors import DictCursor
+
+from . import llm_client, rag, schemas
+from .query_rewrite import rewrite
+
+# 从项目根目录读 .env，密码不进代码、不进仓库
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
+app = FastAPI(title="实验室设备与工单系统", version="0.1.0")
+
+
+def get_conn():
+    conn = pymysql.connect(
+        host=os.getenv("MYSQL_HOST", "127.0.0.1"),
+        port=int(os.getenv("MYSQL_PORT", "3306")),
+        user=os.getenv("MYSQL_USER", "root"),
+        password=os.getenv("MYSQL_PASSWORD"),
+        database=os.getenv("MYSQL_DB", "lab_ops"),
+        charset="utf8mb4",
+        cursorclass=DictCursor,
+        autocommit=False,
+    )
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+# 统一异常：数据库约束冲突转成 409，不把原始报错抛给前端
+@app.exception_handler(pymysql.err.IntegrityError)
+async def integrity_error_handler(request, exc):
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={"detail": "数据冲突：编码重复或关联的设备/工单不存在"},
+    )
+
+
+@app.get("/health")
+def health(conn=Depends(get_conn)):
+    with conn.cursor() as cur:
+        cur.execute("SELECT VERSION() AS version")
+        return {"db": cur.fetchone()["version"], "status": "ok"}
+
+
+@app.get("/devices", response_model=list[schemas.DeviceOut])
+def list_devices(conn=Depends(get_conn)):
+    with conn.cursor() as cur:
+        cur.execute("SELECT * FROM device ORDER BY device_id")
+        return [schemas.DeviceOut.model_validate(r) for r in cur.fetchall()]
+
+
+@app.post("/devices", response_model=schemas.DeviceOut, status_code=201)
+def create_device(payload: schemas.DeviceCreate, conn=Depends(get_conn)):
+    with conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO device (device_code, name, model, location, status, installed_at) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (payload.device_code, payload.name, payload.model, payload.location,
+             payload.status, payload.installed_at),
+        )
+        device_id = cur.lastrowid
+    conn.commit()
+    with conn.cursor() as cur:
+        cur.execute("SELECT * FROM device WHERE device_id = %s", (device_id,))
+        return schemas.DeviceOut.model_validate(cur.fetchone())
+
+
+@app.get("/devices/{device_id}", response_model=schemas.DeviceOut)
+def get_device(device_id: int, conn=Depends(get_conn)):
+    with conn.cursor() as cur:
+        cur.execute("SELECT * FROM device WHERE device_id = %s", (device_id,))
+        row = cur.fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="设备不存在")
+    return schemas.DeviceOut.model_validate(row)
+
+
+@app.get("/orders", response_model=list[schemas.OrderOut])
+def list_orders(
+    device_id: int | None = Query(default=None, gt=0),
+    order_status: str | None = Query(default=None, alias="status"),
+    limit: int = Query(default=20, ge=1, le=100),
+    conn=Depends(get_conn),
+):
+    # 动态拼条件而不是 (%s IS NULL OR ...)：后者会让优化器放弃索引
+    clauses, params = [], []
+    if device_id is not None:
+        clauses.append("device_id = %s")
+        params.append(device_id)
+    if order_status is not None:
+        clauses.append("status = %s")
+        params.append(order_status)
+    where = "WHERE " + " AND ".join(clauses) if clauses else ""
+    params.append(limit)
+    sql = (
+        "SELECT order_id, device_id, title, fault_desc, priority, status, reporter, "
+        f"created_at, closed_at FROM work_order {where} ORDER BY created_at DESC LIMIT %s"
+    )
+    with conn.cursor() as cur:
+        cur.execute(sql, params)  # 参数化查询，防 SQL 注入
+        return [schemas.OrderOut.model_validate(r) for r in cur.fetchall()]
+
+
+@app.post("/orders", response_model=schemas.OrderOut, status_code=201)
+def create_order(payload: schemas.OrderCreate, conn=Depends(get_conn)):
+    with conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO work_order (device_id, title, fault_desc, priority, status, reporter) "
+            "VALUES (%s, %s, %s, %s, 'open', %s)",
+            (payload.device_id, payload.title, payload.fault_desc,
+             payload.priority, payload.reporter),
+        )
+        order_id = cur.lastrowid
+    conn.commit()
+    with conn.cursor() as cur:
+        cur.execute("SELECT * FROM work_order WHERE order_id = %s", (order_id,))
+        return schemas.OrderOut.model_validate(cur.fetchone())
+
+
+@app.patch("/orders/{order_id}/status", response_model=schemas.OrderOut)
+def update_order_status(order_id: int, payload: schemas.OrderStatusUpdate, conn=Depends(get_conn)):
+    # 状态流转用事务：更新工单 + 关闭时间，要么都成功要么回滚
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM work_order WHERE order_id = %s", (order_id,))
+            if cur.fetchone() is None:
+                raise HTTPException(status_code=404, detail="工单不存在")
+            closed_at = "CURRENT_TIMESTAMP" if payload.status == "closed" else "NULL"
+            cur.execute(
+                f"UPDATE work_order SET status = %s, closed_at = {closed_at} WHERE order_id = %s",
+                (payload.status, order_id),
+            )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    with conn.cursor() as cur:
+        cur.execute("SELECT * FROM work_order WHERE order_id = %s", (order_id,))
+        return schemas.OrderOut.model_validate(cur.fetchone())
+
+
+@app.post("/ask")
+def ask_doc(
+    payload: schemas.AskRequest,
+    version: str = Query(default="v2", description="v1=bigram baseline, v2=重排+术语映射"),
+):
+    """文档问答：检索 Top-K -> 拼带出处上下文 -> 统一 LLM 客户端生成。
+
+    保留 ?version=v1 是为了让前后对比能在界面上现场演示，也方便回归测试：
+    评测脚本用同一套 retrieve 函数，接口只是把选择权暴露出来。
+    """
+    if version not in ("v1", "v2"):
+        raise HTTPException(status_code=422, detail="version 只能是 v1 或 v2")
+    retrieve = rag.retrieve_v2 if version == "v2" else rag.retrieve
+    hits = retrieve(payload.question, k=3)
+    answer = llm_client.chat(rag.build_system(hits), payload.question)
+    return {
+        "version": version,
+        "rewritten_query": rewrite(payload.question) if version == "v2" else None,
+        "answer": answer,
+        "sources": [
+            {"doc": h["doc"], "chunk": h["chunk"], "title": h["title"], "score": h["score"]}
+            for h in hits
+        ],
+    }

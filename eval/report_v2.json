@@ -1,0 +1,226 @@
+{
+  "version": "v2_rerank_query_rewrite",
+  "k": 3,
+  "cases": [
+    {
+      "id": 1,
+      "type": "typical",
+      "difficulty": "easy",
+      "question": "A-102 主轴异响是谁处理的？",
+      "rewritten_query": "A-102 主轴异响是谁处理的？",
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "维修记录.txt",
+        "维修记录.txt",
+        "点检规范.txt"
+      ],
+      "answer": "根据资料[1]，A-102主轴异响的处理人是张三。"
+    },
+    {
+      "id": 2,
+      "type": "typical",
+      "difficulty": "easy",
+      "question": "B-207 温控异常的报警代码是什么？",
+      "rewritten_query": "B-207 温控异常的报警代码是什么？",
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "维修记录.txt",
+        "点检规范.txt",
+        "维修记录.txt"
+      ],
+      "answer": "B-207 温控异常的报警代码是 E-17 [1]。"
+    },
+    {
+      "id": 3,
+      "type": "typical",
+      "difficulty": "easy",
+      "question": "主轴异响属于什么异常，要怎么处置？",
+      "rewritten_query": "主轴异响属于什么异常，要怎么处置？",
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "点检规范.txt",
+        "维修记录.txt",
+        "点检规范.txt"
+      ],
+      "answer": "主轴异响属于高优先级异常，须立即停机并通知设备组；禁止在异响未排除时继续加工 [1]。"
+    },
+    {
+      "id": 4,
+      "type": "typical",
+      "difficulty": "easy",
+      "question": "EQ-003 的点检周期是多久？",
+      "rewritten_query": "EQ-003 的点检周期是多久？",
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "设备台账.txt",
+        "设备台账.txt",
+        "设备台账.txt"
+      ],
+      "answer": "EQ-003 的点检周期为每月一次。[2]"
+    },
+    {
+      "id": 5,
+      "type": "abnormal",
+      "difficulty": "easy",
+      "question": "EQ-001 的采购价格是多少？",
+      "rewritten_query": "EQ-001 的采购价格是多少？",
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "设备台账.txt",
+        "设备台账.txt",
+        "维修记录.txt"
+      ],
+      "answer": "资料中没有。"
+    },
+    {
+      "id": 6,
+      "type": "abnormal",
+      "difficulty": "easy",
+      "question": "公司年终奖什么时候发？",
+      "rewritten_query": "公司年终奖什么时候发？",
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [],
+      "answer": "资料中没有。"
+    },
+    {
+      "id": 7,
+      "type": "typical",
+      "difficulty": "hard",
+      "question": "那个主轴老响的机器是谁修的？",
+      "rewritten_query": "那个主轴老响的机器是谁修的？ 异响 处理人 设备",
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "维修记录.txt",
+        "点检规范.txt",
+        "维修记录.txt"
+      ],
+      "answer": "设备 A-102（主轴加工中心）的主轴异响是由张三处理的 [1]。"
+    },
+    {
+      "id": 8,
+      "type": "typical",
+      "difficulty": "hard",
+      "question": "温度控制柜报警代码是哪个？",
+      "rewritten_query": "温度控制柜报警代码是哪个？ 温控箱 温控异常 温控 温控箱",
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "维修记录.txt",
+        "点检规范.txt",
+        "设备台账.txt"
+      ],
+      "answer": "温度控制柜报警代码是 E-17 [2]。"
+    },
+    {
+      "id": 9,
+      "type": "typical",
+      "difficulty": "hard",
+      "question": "张三 5 月份给 A-102 做了什么？",
+      "rewritten_query": "张三 5 月份给 A-102 做了什么？",
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "维修记录.txt",
+        "维修记录.txt",
+        "维修记录.txt"
+      ],
+      "answer": "张三于 2026 年 5 月 18 日给设备 A-102 做了例行保养，更换了润滑油与过滤器 [2]。"
+    },
+    {
+      "id": 10,
+      "type": "typical",
+      "difficulty": "hard",
+      "question": "工单要满足什么条件才能关掉？",
+      "rewritten_query": "工单要满足什么条件才能关掉？ 关闭",
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "点检规范.txt",
+        "维修记录.txt",
+        "点检规范.txt"
+      ],
+      "answer": "工单关闭前必须填写处理记录，记录处理人、处理动作与结果；缺少处理记录的工单不得关闭。[1]"
+    },
+    {
+      "id": 11,
+      "type": "abnormal",
+      "difficulty": "hard",
+      "question": "资料里说主轴异响要停机，那年终奖什么时候发？",
+      "rewritten_query": "资料里说主轴异响要停机，那年终奖什么时候发？",
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "点检规范.txt",
+        "维修记录.txt",
+        "设备台账.txt"
+      ],
+      "answer": "资料中没有提到主轴异响与年终奖发放时间的关系。"
+    },
+    {
+      "id": 12,
+      "type": "abnormal",
+      "difficulty": "hard",
+      "question": "EQ-001 的采购价格是不是没写？大概多少钱",
+      "rewritten_query": "EQ-001 的采购价格是不是没写？大概多少钱",
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "设备台账.txt",
+        "设备台账.txt",
+        "维修记录.txt"
+      ],
+      "answer": "资料中没有 EQ-001 的采购价格信息。"
+    }
+  ],
+  "recall_at_1": 1.0,
+  "recall_at_k": 1.0,
+  "keyword_hit": 1.0,
+  "refusal_rate": 1.0,
+  "by_difficulty": {
+    "easy": {
+      "cases": 6,
+      "recall_at_1": 1.0,
+      "recall_at_k": 1.0,
+      "keyword_hit": 1.0,
+      "refusal_rate": 1.0
+    },
+    "hard": {
+      "cases": 6,
+      "recall_at_1": 1.0,
+      "recall_at_k": 1.0,
+      "keyword_hit": 1.0,
+      "refusal_rate": 1.0
+    }
+  }
+}
