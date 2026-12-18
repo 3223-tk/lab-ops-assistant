@@ -1,0 +1,60 @@
+# 一条命令编排全栈：MySQL + 后端 + 前端
+# 用法：docker compose up -d --build
+services:
+  # ---------- 数据库 ----------
+  mysql:
+    image: mysql:8.4
+    container_name: lab-ops-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}   # 从 .env 读，密码不写死在文件里
+      MYSQL_DATABASE: lab_ops
+    ports:
+      - "3306:3306"                             # 宿主机可直连调试（SQLyog/命令行）
+    volumes:
+      - mysql_data:/var/lib/mysql               # 数据持久化：容器删了数据还在
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro  # 首次启动自动建表
+    healthcheck:                                # 健康检查：后端等 MySQL 真正就绪再启动
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p${MYSQL_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ---------- 后端 ----------
+  backend:
+    build:
+      context: .                                # 用项目根的 Dockerfile 构建
+      dockerfile: Dockerfile
+    container_name: lab-ops-backend
+    environment:
+      MYSQL_HOST: mysql                         # 关键：容器名当主机名，不用 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DB: lab_ops
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy              # 等 MySQL 健康了才起，避免连不上
+    volumes:
+      - ./data/docs:/app/data/docs:ro           # 语料只读挂载，改文档不用重建镜像
+
+  # ---------- 前端 ----------
+  frontend:
+    image: node:22-alpine
+    container_name: lab-ops-frontend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_BACKEND: http://backend:8000         # 覆盖 vite.config.js 的代理目标
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app                         # 代码挂载，改前端实时热更新
+      - /app/node_modules                       # 匿名卷：保留容器内的 node_modules
+    depends_on:
+      - backend
+
+# 具名卷：MySQL 数据独立于容器生命周期
+volumes:
+  mysql_data:

@@ -1,0 +1,8 @@
+# 后端运行依赖（由 pip freeze 精简而来；测试用 pytest 本地装即可）
+fastapi==0.168.0
+uvicorn==0.56.0
+pydantic==2.14.4
+pymysql==1.2.4
+SQLAlchemy==2.1.10
+python-dotenv==1.2.4
+requests==2.34.2
