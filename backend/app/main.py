@@ -1,4 +1,7 @@
+import json
+import logging
 import os
+import time
 import uuid
 from pathlib import Path
 
@@ -15,6 +18,14 @@ from .query_rewrite import rewrite
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 app = FastAPI(title="实验室设备与工单系统", version="0.1.0")
+
+# 结构化日志单独一个 logger：只打纯 JSON 一行，方便按 trace_id 检索
+logger = logging.getLogger("ask")
+logger.setLevel(logging.INFO)
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(message)s"))
+    logger.addHandler(_handler)
 
 
 def get_conn():
@@ -163,8 +174,34 @@ def ask_doc(
     if version not in ("v1", "v2"):
         raise HTTPException(status_code=422, detail="version 只能是 v1 或 v2")
     retrieve = rag.retrieve_v2 if version == "v2" else rag.retrieve
+
+    # ===== D3-① 检索段：开始计时 =====
+    # 放一个开始时间点，变量名自己定，D3-② 要用
+    s_time1=time.perf_counter()
     hits = retrieve(payload.question, k=3)
+    e_time1=time.perf_counter()
+
+    # ===== D3-② 检索段：结束计时 =====
+    retrieve_ms = round((e_time1-s_time1)*1000,1)
+    # 顺手在这里放生成段的开始时间点，D3-③ 要用
+    s_time2=time.perf_counter()
     answer = llm_client.chat(rag.build_system(hits), payload.question)
+    e_time2=time.perf_counter()
+
+    # ===== D3-③ 生成段：结束计时 =====
+    generate_ms = round((e_time2-s_time2)*1000,1)
+
+    # ===== D3-④ 组装一行结构化日志并打出来 =====
+    record = {
+        "trace_id": trace_id,
+        "version": version,
+        "retrieve_ms": retrieve_ms,
+        "generate_ms": generate_ms,
+    }
+    # 补上 model / tokens / error_code，再输出一行
+    record.update(llm_client.LAST_META)
+    logger.info(json.dumps(record,ensure_ascii=False))
+
     return {
         "version": version,
         "rewritten_query": rewrite(payload.question) if version == "v2" else None,
