@@ -1,4 +1,5 @@
 import os
+import uuid
 from pathlib import Path
 
 import pymysql
@@ -156,6 +157,9 @@ def ask_doc(
     保留 ?version=v1 是为了让前后对比能在界面上现场演示，也方便回归测试：
     评测脚本用同一套 retrieve 函数，接口只是把选择权暴露出来。
     """
+    b=uuid.uuid4().hex[:8]
+    trace_id = b      # 填空①：用 uuid 生成一个 8 位短单号
+
     if version not in ("v1", "v2"):
         raise HTTPException(status_code=422, detail="version 只能是 v1 或 v2")
     retrieve = rag.retrieve_v2 if version == "v2" else rag.retrieve
@@ -169,4 +173,6 @@ def ask_doc(
             {"doc": h["doc"], "chunk": h["chunk"], "title": h["title"], "score": h["score"]}
             for h in hits
         ],
+        "trace_id": b,    # 填空②：把上面那个变量放进来
+
     }
