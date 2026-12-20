@@ -152,3 +152,87 @@ def run_agent(question: str, conn, role: str, session_id: str | None = None,
 def get_session(session_id: str) -> dict | None:
     """供 /agent/session 读取：验证重启后上下文还在。"""
     return _load_state().get(session_id)
+
+
+def run_agent_stream(question: str, conn, role: str, session_id: str | None = None,
+                     trace_id: str | None = None):
+    """SSE 生成器：工具步骤一条事件、答案逐字一条事件、收尾一条 done。
+
+    前端据此先画「调用了 query_orders ✓」步骤条，再把答案逐字吐出。
+    每一步落盘、降级口径与 run_agent 完全一致，只是把结果改成流式推。
+    """
+    def evt(name: str, data: dict) -> str:
+        return "event: " + name + "\ndata: " + json.dumps(data, ensure_ascii=False, default=str) + "\n\n"
+
+    session_id = session_id or uuid.uuid4().hex[:8]
+    trace_id = trace_id or uuid.uuid4().hex[:8]
+    state = _load_state()
+    record = state.get(session_id) or {
+        "session_id": session_id, "question": question, "role": role,
+        "steps": [], "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    record["trace_id"] = trace_id
+    record["updated_at"] = datetime.now(timezone.utc).isoformat()
+
+    yield evt("start", {"trace_id": trace_id, "session_id": session_id, "role": role})
+
+    allowed = rag.visible_docs(role)
+    hits = rag.retrieve_v2(question, k=3, allowed=allowed)
+    doc_context = rag.build_system(hits)
+
+    tool_system = tools.build_tool_prompt(role)
+    results = []
+    degraded = False
+    for step in range(1, MAX_STEPS + 1):
+        history = json.dumps(results, ensure_ascii=False, default=str)
+        plan_user = f"问题：{question}\n已完成的工具步骤：{history}\n只输出一行工具调用 JSON。"
+        plan = llm_client.chat(tool_system, plan_user)
+        if _llm_failed(plan):
+            degraded = True
+            msg = DEGRADE_LLM.format(reason=llm_client.LAST_META.get("error_code") or "限流")
+            results.append({"step": step, "tool": "none", "error": "规划阶段模型不可用", "message": msg})
+            yield evt("step", {"step": step, "tool": "none", "ok": False, "message": msg})
+            break
+
+        call = parse_tool_call(plan)
+        if call["tool"] == "none":
+            break
+
+        result = tools.run_tool(call["tool"], call["arguments"], conn, role)
+        step_rec = {"step": step, "tool": call["tool"], "arguments": call["arguments"],
+                    "result": result, "at": datetime.now(timezone.utc).isoformat()}
+        if not result.get("ok"):
+            degraded = True
+            step_rec["message"] = DEGRADE_TOOL.format(name=call["tool"], error=result.get("error"))
+        results.append(step_rec)
+        record["steps"] = results
+        _save_state({**state, session_id: record})
+        yield evt("step", {"step": step, "tool": call["tool"], "ok": result.get("ok"),
+                           "message": step_rec.get("message")})
+
+    answer_system = (
+        "你是车间设备助手。只根据下面的资料和工具结果回答，资料没有就说「资料中没有」，不要编造。"
+        "回答简洁，先给结论再给依据。\n\n" + doc_context
+    )
+    answer_user = f"问题：{question}\n工具执行记录：{json.dumps(results, ensure_ascii=False, default=str)}"
+    full = []
+    for piece in llm_client.chat_stream(answer_system, answer_user):
+        full.append(piece)
+        yield evt("token", {"text": piece})
+
+    answer = "".join(full)
+    if _llm_failed(answer):
+        degraded = True
+        answer = DEGRADE_LLM.format(reason=llm_client.LAST_META.get("error_code") or "限流")
+        yield evt("token", {"text": answer})
+
+    record["steps"] = results
+    record["answer"] = answer
+    record["degraded"] = degraded
+    _save_state({**state, session_id: record})
+    yield evt("done", {
+        "trace_id": trace_id, "session_id": session_id, "role": role,
+        "degraded": degraded,
+        "sources": [{"doc": h["doc"], "chunk": h["chunk"], "title": h["title"], "score": h["score"]}
+                    for h in hits],
+    })

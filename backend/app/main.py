@@ -9,7 +9,7 @@ from pathlib import Path
 import pymysql
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pymysql.cursors import DictCursor
 
 from . import agent, hybrid, llm_client, rag, schemas
@@ -293,6 +293,23 @@ def agent_chat(
                             "role": role, "degraded": result["degraded"],
                             "steps": len(result["steps"])}, ensure_ascii=False))
     return result
+
+
+@app.post("/agent/stream")
+def agent_stream(
+    payload: schemas.AgentRequest,
+    authorization: str | None = Header(default=None),
+    conn=Depends(get_conn),
+):
+    """SSE 版 /agent：工具步骤 + 逐字答案 + 收尾来源，供前端头像聊天窗逐块渲染。"""
+    role = _role_from_header(authorization)
+    trace_id = uuid.uuid4().hex[:8]
+    return StreamingResponse(
+        agent.run_agent_stream(payload.question, conn, role,
+                               session_id=payload.session_id, trace_id=trace_id),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.get("/agent/session")

@@ -11,5 +11,10 @@
     <main class="content">
       <RouterView />
     </main>
+    <AssistantChat />
   </div>
 </template>
+
+<script setup>
+import AssistantChat from './components/AssistantChat.vue'
+</script>
