@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.responses import JSONResponse
 from pymysql.cursors import DictCursor
 
-from . import llm_client, rag, schemas
+from . import hybrid, llm_client, rag, schemas
 from .query_rewrite import rewrite
 from backend.seed_users import verify_password
 
@@ -204,8 +204,8 @@ def ask_doc(
     b=uuid.uuid4().hex[:8]
     trace_id = b      # 填空①：用 uuid 生成一个 8 位短单号
 
-    if version not in ("v1", "v2"):
-        raise HTTPException(status_code=422, detail="version 只能是 v1 或 v2")
+    if version not in ("v1", "v2", "v3"):
+        raise HTTPException(status_code=422, detail="version 只能是 v1 / v2 / v3")
 
     # TODO ④：从 authorization 头里解析出 token，查 SESSIONS 得到角色
     # 没带 token / token 不在 SESSIONS 里 → 当作 viewer（最小权限）
@@ -218,7 +218,10 @@ def ask_doc(
         if session:
             role=session["role"]
 
-    retrieve = rag.retrieve_v2 if version == "v2" else rag.retrieve
+    if version == "v3":
+        retrieve = hybrid.hybrid_retrieve   # 混合检索：字面 + 向量 RRF 融合
+    else:
+        retrieve = rag.retrieve_v2 if version == "v2" else rag.retrieve
     allowed = rag.visible_docs(role)   # 该角色能看的文档集合
 
     # ===== D3-① 检索段：开始计时 =====
