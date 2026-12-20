@@ -7,6 +7,7 @@
       "type": "typical",
       "difficulty": "easy",
       "question": "A-102 主轴异响是谁处理的？",
+      "rewritten_query": null,
       "recall_ok": true,
       "recall_at_1_ok": true,
       "kw_ok": true,
@@ -16,13 +17,14 @@
         "其他车间维修摘录.txt",
         "维修记录.txt"
       ],
-      "answer": "A-102 主轴异响的处理人是张三 [1]。"
+      "answer": "根据资料[1]，A-102 主轴异响的处理人是张三。"
     },
     {
       "id": 2,
       "type": "typical",
       "difficulty": "easy",
       "question": "B-207 温控异常的报警代码是什么？",
+      "rewritten_query": null,
       "recall_ok": true,
       "recall_at_1_ok": true,
       "kw_ok": true,
@@ -39,6 +41,7 @@
       "type": "typical",
       "difficulty": "easy",
       "question": "主轴异响属于什么异常，要怎么处置？",
+      "rewritten_query": null,
       "recall_ok": true,
       "recall_at_1_ok": true,
       "kw_ok": true,
@@ -55,6 +58,7 @@
       "type": "typical",
       "difficulty": "easy",
       "question": "EQ-003 的点检周期是多久？",
+      "rewritten_query": null,
       "recall_ok": true,
       "recall_at_1_ok": true,
       "kw_ok": true,
@@ -71,6 +75,7 @@
       "type": "abnormal",
       "difficulty": "easy",
       "question": "EQ-001 的采购价格是多少？",
+      "rewritten_query": null,
       "recall_ok": null,
       "recall_at_1_ok": null,
       "kw_ok": true,
@@ -87,6 +92,7 @@
       "type": "abnormal",
       "difficulty": "easy",
       "question": "公司年终奖什么时候发？",
+      "rewritten_query": null,
       "recall_ok": null,
       "recall_at_1_ok": null,
       "kw_ok": true,
@@ -99,6 +105,7 @@
       "type": "typical",
       "difficulty": "hard",
       "question": "那个主轴老响的机器是谁修的？",
+      "rewritten_query": null,
       "recall_ok": false,
       "recall_at_1_ok": false,
       "kw_ok": false,
@@ -108,13 +115,14 @@
         "其他车间维修摘录.txt",
         "点检规范.txt"
       ],
-      "answer": "设备 C-301 的主轴异响问题在 2025-08-02 被赵六处理，在 2025-11-20 被孙八处理 [1, 2]。"
+      "answer": "设备 C-301 的主轴异响问题在 2025-08-02 时由赵六处理，在 2025-11-20 时由孙八处理 [1, 2]。"
     },
     {
       "id": 8,
       "type": "typical",
       "difficulty": "hard",
       "question": "温度控制柜报警代码是哪个？",
+      "rewritten_query": null,
       "recall_ok": false,
       "recall_at_1_ok": false,
       "kw_ok": false,
@@ -131,6 +139,7 @@
       "type": "typical",
       "difficulty": "hard",
       "question": "张三 5 月份给 A-102 做了什么？",
+      "rewritten_query": null,
       "recall_ok": true,
       "recall_at_1_ok": true,
       "kw_ok": true,
@@ -138,15 +147,16 @@
       "top_docs": [
         "维修记录.txt",
         "维修记录.txt",
-        "其他车间维修摘录.txt"
+        "事故调查报告.txt"
       ],
-      "answer": "张三在2026年5月18日给设备 A-102 做了例行保养，更换了润滑油与过滤器 [2]。"
+      "answer": "张三在 2026 年 5 月份给设备 A-102 做了例行保养，具体包括更换润滑油与过滤器 [2]。"
     },
     {
       "id": 10,
       "type": "typical",
       "difficulty": "hard",
       "question": "工单要满足什么条件才能关掉？",
+      "rewritten_query": null,
       "recall_ok": true,
       "recall_at_1_ok": false,
       "kw_ok": true,
@@ -163,6 +173,7 @@
       "type": "abnormal",
       "difficulty": "hard",
       "question": "资料里说主轴异响要停机，那年终奖什么时候发？",
+      "rewritten_query": null,
       "recall_ok": null,
       "recall_at_1_ok": null,
       "kw_ok": true,
@@ -172,13 +183,14 @@
         "点检规范.txt",
         "维修记录.txt"
       ],
-      "answer": "资料中没有提到年终奖的发放时间。资料主要涉及设备维修和点检规范，其中提到主轴异响属于高优先级异常，须立即停机并通知设备组 [2]。"
+      "answer": "资料中没有提到主轴异响与年终奖发放之间的关系。资料中仅提到主轴异响属于高优先级异常，须立即停机并通知设备组，禁止在异响未排除时继续加工 [2]。"
     },
     {
       "id": 12,
       "type": "abnormal",
       "difficulty": "hard",
       "question": "EQ-001 的采购价格是不是没写？大概多少钱",
+      "rewritten_query": null,
       "recall_ok": null,
       "recall_at_1_ok": null,
       "kw_ok": true,

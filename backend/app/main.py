@@ -1,18 +1,20 @@
 import json
 import logging
 import os
+import secrets
 import time
 import uuid
 from pathlib import Path
 
 import pymysql
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.responses import JSONResponse
 from pymysql.cursors import DictCursor
 
 from . import llm_client, rag, schemas
 from .query_rewrite import rewrite
+from backend.seed_users import verify_password
 
 # 从项目根目录读 .env，密码不进代码、不进仓库
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
@@ -158,10 +160,41 @@ def update_order_status(order_id: int, payload: schemas.OrderStatusUpdate, conn=
         return schemas.OrderOut.model_validate(cur.fetchone())
 
 
+# 登录成功后发的令牌存在这里：token -> {username, role}
+# 教学版用内存字典，服务重启就没了；生产换成 JWT 或 Redis
+SESSIONS: dict[str, dict] = {}
+
+
+@app.post("/login", response_model=schemas.LoginResponse)
+def login(payload: schemas.LoginRequest, conn=Depends(get_conn)):
+    """校验用户名密码，成功发一个 token。"""
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT username, password_hash, role FROM users WHERE username = %s",
+            (payload.username,),
+        )
+        row = cur.fetchone()
+
+    # TODO ①：用户不存在，或密码不对 → 401，detail 写「用户名或密码错误」
+    # 提示：row 是 None 表示没这个用户；verify_password(payload.password, row["password_hash"]) 验密码
+    # 两个条件合并成一个 if，别分开写（防止暴露「用户存在但密码错」）
+    if row is None or not verify_password(payload.password,row["password_hash"]):
+        raise HTTPException(status_code=401,detail="用户名或密码错误")
+
+    # TODO ②：生成一个随机 token（用 secrets.token_hex(16)），存进 SESSIONS
+    # SESSIONS[token] = {"username": ..., "role": ...}
+    token=secrets.token_hex(16)
+    SESSIONS[token]={"username":row["username"],"role":row["role"]}
+
+    # TODO ③：返回 {"token": token, "username": ..., "role": ...}
+    return {"token":token,"username":row["username"],"role":row["role"]}
+
+
 @app.post("/ask")
 def ask_doc(
     payload: schemas.AskRequest,
     version: str = Query(default="v2", description="v1=bigram baseline, v2=重排+术语映射"),
+    authorization: str | None = Header(default=None),
 ):
     """文档问答：检索 Top-K -> 拼带出处上下文 -> 统一 LLM 客户端生成。
 
@@ -173,12 +206,26 @@ def ask_doc(
 
     if version not in ("v1", "v2"):
         raise HTTPException(status_code=422, detail="version 只能是 v1 或 v2")
+
+    # TODO ④：从 authorization 头里解析出 token，查 SESSIONS 得到角色
+    # 没带 token / token 不在 SESSIONS 里 → 当作 viewer（最小权限）
+    # 提示：authorization 形如 "Bearer b63b70cf..."；"Bearer " 后面那截才是 token
+    # role = ...
+    role = "viewer"
+    if authorization and authorization.startswith("Bearer "):
+        token=authorization.split(" ",1)[1]
+        session=SESSIONS.get(token)
+        if session:
+            role=session["role"]
+
     retrieve = rag.retrieve_v2 if version == "v2" else rag.retrieve
+    allowed = rag.visible_docs(role)   # 该角色能看的文档集合
 
     # ===== D3-① 检索段：开始计时 =====
     # 放一个开始时间点，变量名自己定，D3-② 要用
     s_time1=time.perf_counter()
-    hits = retrieve(payload.question, k=3)
+    # TODO ⑤：调用 retrieve 时把 allowed 传进去（检索阶段就过滤）
+    hits = retrieve(payload.question, k=3, allowed=allowed)
     e_time1=time.perf_counter()
 
     # ===== D3-② 检索段：结束计时 =====
@@ -204,6 +251,7 @@ def ask_doc(
 
     return {
         "version": version,
+        "role": role,
         "rewritten_query": rewrite(payload.question) if version == "v2" else None,
         "answer": answer,
         "sources": [

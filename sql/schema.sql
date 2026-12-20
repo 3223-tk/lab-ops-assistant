@@ -69,3 +69,14 @@ CREATE TABLE IF NOT EXISTS order_part (
   CONSTRAINT fk_op_order FOREIGN KEY (order_id) REFERENCES work_order (order_id),
   CONSTRAINT fk_op_part  FOREIGN KEY (part_id)  REFERENCES spare_part (part_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 用户：权限系统的地基。密码只存哈希，绝不存明文
+CREATE TABLE IF NOT EXISTS users (
+  user_id       BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  username      VARCHAR(32)  NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,   -- 存 "盐$哈希" 拼成的串
+  role          ENUM('admin','engineer','viewer') NOT NULL DEFAULT 'viewer',
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id),
+  UNIQUE KEY uk_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -47,3 +47,14 @@ class OrderStatusUpdate(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=200)
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=32)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class LoginResponse(BaseModel):
+    token: str
+    username: str
+    role: str
