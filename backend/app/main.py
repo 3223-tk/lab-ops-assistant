@@ -255,7 +255,8 @@ def ask_doc(
         "rewritten_query": rewrite(payload.question) if version == "v2" else None,
         "answer": answer,
         "sources": [
-            {"doc": h["doc"], "chunk": h["chunk"], "title": h["title"], "score": h["score"]}
+            {"doc": h["doc"], "chunk": h["chunk"], "title": h["title"],
+             "source": h.get("source"), "score": h["score"]}
             for h in hits
         ],
         "trace_id": b,    # 填空②：把上面那个变量放进来

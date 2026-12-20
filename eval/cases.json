@@ -93,6 +93,150 @@
     "difficulty": "hard",
     "question": "EQ-001 的采购价格是不是没写？大概多少钱",
     "expect_doc": null,
-    "keywords": ["资料中没有"]
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 13,
+    "type": "typical",
+    "difficulty": "hard",
+    "question": "那个仪器有异响，上次谁换的零件",
+    "expect_doc": "维修记录.txt",
+    "keywords": [ "张三" ]
+  },
+  {
+    "id": 14,
+    "type": "typical",
+    "difficulty": "hard",
+    "question": "光谱仪仪多久保养一会",
+    "expect_doc": "设备台账.txt",
+    "keywords": [ "每月" ]
+  },
+  {
+    "id": 15,
+    "type": "typical",
+    "difficulty": "hard",
+    "question": "探头坏了，线路接触不良",
+    "expect_doc": "点检规范.txt",
+    "keywords": [ "传感器" ]
+  },
+  {
+    "id": 16,
+    "type": "typical",
+    "difficulty": "easy",
+    "question": "维修记录里哪台机器停机了？停了多久？",
+    "expect_doc": "维修记录.txt",
+    "keywords": [ "A-102" ]
+  },
+  {
+    "id": 17,
+    "type": "typical",
+    "difficulty": "easy",
+    "question": "点检规范里哪种异常的优先级最高？",
+    "expect_doc": "点检规范.txt",
+    "keywords": [ "主轴异响" ]
+  },
+  {
+    "id": 18,
+    "type": "abnormal",
+    "difficulty": "easy",
+    "question": "主轴异响的报警代码是什么？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 19,
+    "type": "typical",
+    "difficulty": "easy",
+    "question": "EQ-002 的点检周期是多久？",
+    "expect_doc": "设备台账.txt",
+    "keywords": [ "两周" ]
+  },
+  {
+    "id": 20,
+    "type": "typical",
+    "difficulty": "easy",
+    "question": "B-207 的温控报警代码是什么？",
+    "expect_doc": "维修记录.txt",
+    "keywords": [ "E-17" ]
+  },
+  {
+    "id": 21,
+    "type": "abnormal",
+    "difficulty": "easy",
+    "question": "EQ-002 的采购价格是多少？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 22,
+    "type": "abnormal",
+    "difficulty": "easy",
+    "question": "点检规范第五条写了什么？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 23,
+    "type": "abnormal",
+    "difficulty": "easy",
+    "question": "设备台账里 EQ-005 装在哪里？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 24,
+    "type": "abnormal",
+    "difficulty": "hard",
+    "question": "主轴异响的报警代码是 E-17 吗？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 25,
+    "type": "abnormal",
+    "difficulty": "hard",
+    "question": "点检规范第一条说优先级 1 最高，那主轴异响的优先级是几？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 26,
+    "type": "abnormal",
+    "difficulty": "hard",
+    "question": "A-102 换轴承那天，是谁一起去的？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 27,
+    "type": "abnormal",
+    "difficulty": "hard",
+    "question": "其他车间的 C-301 联轴器磨损，是我们实验室的设备吗？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 28,
+    "type": "abnormal",
+    "difficulty": "hard",
+    "question": "事故调查报告里，那个被记过的组长是谁？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 29,
+    "type": "abnormal",
+    "difficulty": "hard",
+    "question": "EQ-003 的校准报告 CAL-2026-0914 是谁签的字？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
+  },
+  {
+    "id": 30,
+    "type": "abnormal",
+    "difficulty": "hard",
+    "question": "温控异常的传感器老化了，换一个要多少钱？",
+    "expect_doc": null,
+    "keywords": [ "资料中没有" ]
   }
 ]

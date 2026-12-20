@@ -10,6 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .query_rewrite import rewrite
+from .doc_parser import parse_md
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS_DIR = ROOT / "data" / "docs"
@@ -45,19 +46,33 @@ def _split(text: str) -> list[str]:
 def _docs_signature() -> list:
     """语料文件指纹：新增/修改文档时让旧索引自动失效，避免手工删缓存。"""
     return [[p.name, p.stat().st_mtime_ns, p.stat().st_size]
-            for p in sorted(DOCS_DIR.glob("*.txt"))]
+            for p in sorted(list(DOCS_DIR.glob("*.txt")) + list(DOCS_DIR.glob("*.md")))]
 
 
 def build_index() -> dict:
     chunks, inverted = [], defaultdict(list)
-    for path in sorted(DOCS_DIR.glob("*.txt")):
-        for n, text in enumerate(_split(path.read_text(encoding="utf-8"))):
+    paths = sorted(list(DOCS_DIR.glob("*.txt")) + list(DOCS_DIR.glob("*.md")))
+    for path in paths:
+        # TODO ③：.md 走 parse_md 拿 text+meta，.txt 直接读原文
+        # 提示：if path.suffix == ".md": parsed = parse_md(path); text = ...; source = ...
+        #       else: text = path.read_text(...); source = None
+        # 然后 chunks.append 里多塞一个 "source": source 字段
+        if path.suffix == ".md":
+            parsed = parse_md(path)
+            text = parsed["text"]
+            source = parsed["meta"].get("source")
+        else:
+            text = path.read_text(encoding="utf-8")
+            source = None
+
+        for n, chunk_text in enumerate(_split(text)):
             cid = len(chunks)
             chunks.append({
                 "id": cid, "doc": path.name, "chunk": n,
-                "title": path.stem, "text": text,
+                "title": path.stem, "text": chunk_text,
+                "source": source,
             })
-            for token in set(_bigrams(text)):
+            for token in set(_bigrams(chunk_text)):
                 inverted[token].append(cid)
     idf = {t: math.log(1 + len(chunks) / (1 + len(posting)))
            for t, posting in inverted.items()}
@@ -87,6 +102,7 @@ DOC_LEVEL = {
     "点检培训材料.txt": "public",
     "维修记录.txt": "internal",
     "其他车间维修摘录.txt": "internal",
+    "设备点检周报.md": "internal",
     "事故调查报告.txt": "confidential",
 }
 ROLE_LEVEL = {"viewer": "public", "engineer": "internal", "admin": "confidential"}

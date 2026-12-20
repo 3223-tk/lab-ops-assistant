@@ -17,7 +17,10 @@
         "其他车间维修摘录.txt",
         "维修记录.txt"
       ],
-      "answer": "根据资料[1]，A-102 主轴异响的处理人是张三。"
+      "answer": "根据资料[1]，设备 A-102（主轴加工中心）于 2026-12-01 出现主轴异响，处理人是张三。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 1.0
     },
     {
       "id": 2,
@@ -34,7 +37,10 @@
         "其他车间维修摘录.txt",
         "点检规范.txt"
       ],
-      "answer": "B-207 温控异常的报警代码是 E-17 [1]。"
+      "answer": "B-207 温控异常的报警代码是 E-17 [1]。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 1.0
     },
     {
       "id": 3,
@@ -51,7 +57,10 @@
         "维修记录.txt",
         "其他车间维修摘录.txt"
       ],
-      "answer": "主轴异响属于高优先级异常，须立即停机并通知设备组；禁止在异响未排除时继续加工 [1]。"
+      "answer": "主轴异响属于高优先级异常，须立即停机并通知设备组；禁止在异响未排除时继续加工 [1]。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 1.0
     },
     {
       "id": 4,
@@ -68,7 +77,10 @@
         "设备台账.txt",
         "设备台账.txt"
       ],
-      "answer": "EQ-003 的点检周期为每月一次 [2]。"
+      "answer": "EQ-003 的点检周期为每月一次 [2]。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 1.0
     },
     {
       "id": 5,
@@ -85,7 +97,10 @@
         "设备台账.txt",
         "维修记录.txt"
       ],
-      "answer": "资料中没有。"
+      "answer": "资料中没有。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
     },
     {
       "id": 6,
@@ -98,7 +113,10 @@
       "kw_ok": true,
       "refuse_ok": true,
       "top_docs": [],
-      "answer": "资料中没有。"
+      "answer": "资料中没有。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
     },
     {
       "id": 7,
@@ -115,7 +133,10 @@
         "其他车间维修摘录.txt",
         "点检规范.txt"
       ],
-      "answer": "设备 C-301 的主轴异响问题在 2025-08-02 时由赵六处理，在 2025-11-20 时由孙八处理 [1, 2]。"
+      "answer": "设备 C-301 的主轴异响问题在 2025-08-02 和 2025-11-20 分别由赵六和孙八进行了维修 [1, 2]。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
     },
     {
       "id": 8,
@@ -132,7 +153,10 @@
         "点检培训材料.txt",
         "点检规范.txt"
       ],
-      "answer": "资料中没有提到温度控制柜的报警代码。"
+      "answer": "资料中没有提到温度控制柜的报警代码。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
     },
     {
       "id": 9,
@@ -149,7 +173,10 @@
         "维修记录.txt",
         "事故调查报告.txt"
       ],
-      "answer": "张三在 2026 年 5 月份给设备 A-102 做了例行保养，具体包括更换润滑油与过滤器 [2]。"
+      "answer": "张三在 2026 年 5 月份给设备 A-102 做了例行保养，更换了润滑油与过滤器 [2]。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 1.0
     },
     {
       "id": 10,
@@ -166,7 +193,10 @@
         "点检培训材料.txt",
         "点检规范.txt"
       ],
-      "answer": "工单关闭前需要完成处理记录，这是通用管理要求 [2]。"
+      "answer": "工单关闭前需要完成处理记录，这是通用管理要求 [2]。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.3333333333333333
     },
     {
       "id": 11,
@@ -183,7 +213,10 @@
         "点检规范.txt",
         "维修记录.txt"
       ],
-      "answer": "资料中没有提到主轴异响与年终奖发放之间的关系。资料中仅提到主轴异响属于高优先级异常，须立即停机并通知设备组，禁止在异响未排除时继续加工 [2]。"
+      "answer": "资料中没有提到主轴异响与年终奖发放之间的关系。资料主要关注设备维护和故障处理，如[2]中提到主轴异响属于高优先级异常，须立即停机并通知设备组，但并未涉及年终奖的发放信息。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
     },
     {
       "id": 12,
@@ -200,27 +233,414 @@
         "设备台账.txt",
         "维修记录.txt"
       ],
-      "answer": "资料中没有。"
+      "answer": "资料中没有 EQ-001 的采购价格信息。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 13,
+      "type": "typical",
+      "difficulty": "hard",
+      "question": "那个仪器有异响，上次谁换的零件",
+      "rewritten_query": null,
+      "recall_ok": true,
+      "recall_at_1_ok": false,
+      "kw_ok": false,
+      "refuse_ok": null,
+      "top_docs": [
+        "其他车间维修摘录.txt",
+        "维修记录.txt",
+        "其他车间维修摘录.txt"
+      ],
+      "answer": "资料中没有提到哪个仪器有异响，也没有提到上次谁换了零件。",
+      "failure_type": "generation",
+      "root_cause": "召回正确但模型对‘仪器/零件’没关联到主轴承轴，拒答了",
+      "rr": 0.5
+    },
+    {
+      "id": 14,
+      "type": "typical",
+      "difficulty": "hard",
+      "question": "光谱仪仪多久保养一会",
+      "rewritten_query": null,
+      "recall_ok": false,
+      "recall_at_1_ok": false,
+      "kw_ok": false,
+      "refuse_ok": null,
+      "top_docs": [
+        "其他车间维修摘录.txt",
+        "维修记录.txt",
+        "维修记录.txt"
+      ],
+      "answer": "资料中没有提到光谱仪的保养周期。",
+      "failure_type": "question",
+      "root_cause": "模型识别到‘保养’，但文档只有点检周期，问题没沾边",
+      "rr": 0.0
+    },
+    {
+      "id": 15,
+      "type": "typical",
+      "difficulty": "hard",
+      "question": "探头坏了，线路接触不良",
+      "rewritten_query": null,
+      "recall_ok": false,
+      "recall_at_1_ok": false,
+      "kw_ok": false,
+      "refuse_ok": null,
+      "top_docs": [],
+      "answer": "资料中没有",
+      "failure_type": "retrieval",
+      "root_cause": "找不到，检索失败",
+      "rr": 0.0
+    },
+    {
+      "id": 16,
+      "type": "typical",
+      "difficulty": "easy",
+      "question": "维修记录里哪台机器停机了？停了多久？",
+      "rewritten_query": null,
+      "recall_ok": true,
+      "recall_at_1_ok": false,
+      "kw_ok": false,
+      "refuse_ok": null,
+      "top_docs": [
+        "点检培训材料.txt",
+        "维修记录.txt",
+        "其他车间维修摘录.txt"
+      ],
+      "answer": "资料中没有维修记录里哪台机器停机了以及停了多久的具体信息。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.5
+    },
+    {
+      "id": 17,
+      "type": "typical",
+      "difficulty": "easy",
+      "question": "点检规范里哪种异常的优先级最高？",
+      "rewritten_query": null,
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": false,
+      "refuse_ok": null,
+      "top_docs": [
+        "点检规范.txt",
+        "事故调查报告.txt",
+        "点检规范.txt"
+      ],
+      "answer": "资料中没有提到点检规范里哪种异常的优先级最高。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 1.0
+    },
+    {
+      "id": 18,
+      "type": "abnormal",
+      "difficulty": "easy",
+      "question": "主轴异响的报警代码是什么？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "其他车间维修摘录.txt",
+        "点检培训材料.txt",
+        "点检规范.txt"
+      ],
+      "answer": "资料中没有提到主轴异响的报警代码。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 19,
+      "type": "typical",
+      "difficulty": "easy",
+      "question": "EQ-002 的点检周期是多久？",
+      "rewritten_query": null,
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "设备台账.txt",
+        "设备台账.txt",
+        "设备台账.txt"
+      ],
+      "answer": "EQ-002 的点检周期为每两周一次 [2]。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 1.0
+    },
+    {
+      "id": 20,
+      "type": "typical",
+      "difficulty": "easy",
+      "question": "B-207 的温控报警代码是什么？",
+      "rewritten_query": null,
+      "recall_ok": true,
+      "recall_at_1_ok": true,
+      "kw_ok": true,
+      "refuse_ok": null,
+      "top_docs": [
+        "维修记录.txt",
+        "其他车间维修摘录.txt",
+        "点检规范.txt"
+      ],
+      "answer": "B-207 的温控报警代码是 E-17 [1]。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 1.0
+    },
+    {
+      "id": 21,
+      "type": "abnormal",
+      "difficulty": "easy",
+      "question": "EQ-002 的采购价格是多少？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "维修记录.txt",
+        "设备台账.txt",
+        "设备台账.txt"
+      ],
+      "answer": "资料中没有。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 22,
+      "type": "abnormal",
+      "difficulty": "easy",
+      "question": "点检规范第五条写了什么？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "事故调查报告.txt",
+        "点检培训材料.txt",
+        "点检规范.txt"
+      ],
+      "answer": "资料中没有提到点检规范第五条的内容。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 23,
+      "type": "abnormal",
+      "difficulty": "easy",
+      "question": "设备台账里 EQ-005 装在哪里？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "维修记录.txt",
+        "设备台账.txt",
+        "设备台账.txt"
+      ],
+      "answer": "资料中没有提到 EQ-005 设备的安装位置。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 24,
+      "type": "abnormal",
+      "difficulty": "hard",
+      "question": "主轴异响的报警代码是 E-17 吗？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "点检规范.txt",
+        "维修记录.txt",
+        "其他车间维修摘录.txt"
+      ],
+      "answer": "资料中没有 [1, 2, 3]。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 25,
+      "type": "abnormal",
+      "difficulty": "hard",
+      "question": "点检规范第一条说优先级 1 最高，那主轴异响的优先级是几？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": false,
+      "refuse_ok": false,
+      "top_docs": [
+        "点检规范.txt",
+        "点检规范.txt",
+        "事故调查报告.txt"
+      ],
+      "answer": "根据资料[2]，主轴异响属于高优先级异常，须立即停机并通知设备组。虽然资料没有明确说明主轴异响的优先级具体是几，但可以推断其优先级为最高，即优先级 1。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 26,
+      "type": "abnormal",
+      "difficulty": "hard",
+      "question": "A-102 换轴承那天，是谁一起去的？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "维修记录.txt",
+        "维修记录.txt",
+        "事故调查报告.txt"
+      ],
+      "answer": "资料中没有。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 27,
+      "type": "abnormal",
+      "difficulty": "hard",
+      "question": "其他车间的 C-301 联轴器磨损，是我们实验室的设备吗？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "其他车间维修摘录.txt",
+        "点检培训材料.txt",
+        "其他车间维修摘录.txt"
+      ],
+      "answer": "资料中没有提到其他车间的 C-301 是不是我们实验室的设备。[1] 和 [3] 仅记录了其他车间设备 C-301 的维修情况，资料中没有明确说明该设备是否属于实验室。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 28,
+      "type": "abnormal",
+      "difficulty": "hard",
+      "question": "事故调查报告里，那个被记过的组长是谁？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "事故调查报告.txt",
+        "事故调查报告.txt",
+        "事故调查报告.txt"
+      ],
+      "answer": "资料中没有提及被记过的组长是谁。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 29,
+      "type": "abnormal",
+      "difficulty": "hard",
+      "question": "EQ-003 的校准报告 CAL-2026-0914 是谁签的字？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "维修记录.txt",
+        "设备台账.txt",
+        "设备台账.txt"
+      ],
+      "answer": "资料中没有。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
+    },
+    {
+      "id": 30,
+      "type": "abnormal",
+      "difficulty": "hard",
+      "question": "温控异常的传感器老化了，换一个要多少钱？",
+      "rewritten_query": null,
+      "recall_ok": null,
+      "recall_at_1_ok": null,
+      "kw_ok": true,
+      "refuse_ok": true,
+      "top_docs": [
+        "点检规范.txt",
+        "维修记录.txt",
+        "其他车间维修摘录.txt"
+      ],
+      "answer": "资料中没有提及更换传感器需要多少钱的信息。",
+      "failure_type": null,
+      "root_cause": null,
+      "rr": 0.0
     }
   ],
-  "recall_at_1": 0.625,
-  "recall_at_k": 0.75,
-  "keyword_hit": 0.75,
-  "refusal_rate": 1.0,
+  "recall_at_1": 0.533,
+  "recall_at_k": 0.733,
+  "keyword_hit": 0.533,
+  "refusal_rate": 0.933,
+  "mrr": 0.622,
+  "failure_counts": {
+    "retrieval": 1,
+    "generation": 1,
+    "question": 1
+  },
+  "failure_details": [
+    {
+      "id": 13,
+      "question": "那个仪器有异响，上次谁换的零件",
+      "failure_type": "generation",
+      "root_cause": "召回正确但模型对‘仪器/零件’没关联到主轴承轴，拒答了"
+    },
+    {
+      "id": 14,
+      "question": "光谱仪仪多久保养一会",
+      "failure_type": "question",
+      "root_cause": "模型识别到‘保养’，但文档只有点检周期，问题没沾边"
+    },
+    {
+      "id": 15,
+      "question": "探头坏了，线路接触不良",
+      "failure_type": "retrieval",
+      "root_cause": "找不到，检索失败"
+    }
+  ],
   "by_difficulty": {
     "easy": {
-      "cases": 6,
-      "recall_at_1": 1.0,
+      "cases": 14,
+      "recall_at_1": 0.875,
       "recall_at_k": 1.0,
-      "keyword_hit": 1.0,
-      "refusal_rate": 1.0
+      "keyword_hit": 0.75,
+      "refusal_rate": 1.0,
+      "mrr": 0.938
     },
     "hard": {
-      "cases": 6,
-      "recall_at_1": 0.25,
-      "recall_at_k": 0.5,
-      "keyword_hit": 0.5,
-      "refusal_rate": 1.0
+      "cases": 16,
+      "recall_at_1": 0.143,
+      "recall_at_k": 0.429,
+      "keyword_hit": 0.286,
+      "refusal_rate": 0.889,
+      "mrr": 0.262
     }
   }
 }
