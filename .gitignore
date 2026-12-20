@@ -8,3 +8,5 @@ frontend/dist/
 output/brief-compose/
 .workbuddy/
 *.genie
+# Agent 运行时状态：每轮工具调用的记录，含测试/真实数据，不入库
+data/agent_sessions.json

@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.responses import JSONResponse
 from pymysql.cursors import DictCursor
 
-from . import hybrid, llm_client, rag, schemas
+from . import agent, hybrid, llm_client, rag, schemas
 from .query_rewrite import rewrite
 from backend.seed_users import verify_password
 
@@ -160,6 +160,15 @@ def update_order_status(order_id: int, payload: schemas.OrderStatusUpdate, conn=
         return schemas.OrderOut.model_validate(cur.fetchone())
 
 
+def _role_from_header(authorization: str | None) -> str:
+    """从 Authorization: Bearer <token> 解析角色；无效/缺失一律 viewer（最小权限）。"""
+    if authorization and authorization.startswith("Bearer "):
+        session = SESSIONS.get(authorization.split(" ", 1)[1])
+        if session:
+            return session["role"]
+    return "viewer"
+
+
 # 登录成功后发的令牌存在这里：token -> {username, role}
 # 教学版用内存字典，服务重启就没了；生产换成 JWT 或 Redis
 SESSIONS: dict[str, dict] = {}
@@ -265,3 +274,34 @@ def ask_doc(
         "trace_id": b,    # 填空②：把上面那个变量放进来
 
     }
+
+
+@app.post("/agent")
+def agent_chat(
+    payload: schemas.AgentRequest,
+    authorization: str | None = Header(default=None),
+    conn=Depends(get_conn),
+):
+    """Agent 模式：一轮多步工具调用（查/建工单）+ 失败降级 + 状态持久化。"""
+    role = _role_from_header(authorization)
+    trace_id = uuid.uuid4().hex[:8]
+    result = agent.run_agent(
+        payload.question, conn, role,
+        session_id=payload.session_id, trace_id=trace_id,
+    )
+    logger.info(json.dumps({"trace_id": trace_id, "endpoint": "/agent",
+                            "role": role, "degraded": result["degraded"],
+                            "steps": len(result["steps"])}, ensure_ascii=False))
+    return result
+
+
+@app.get("/agent/session")
+def agent_session(session_id: str, authorization: str | None = Header(default=None)):
+    """读回某轮对话状态，验证进程重启后上下文不丢。"""
+    role = _role_from_header(authorization)
+    state = agent.get_session(session_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="会话不存在")
+    if state.get("role") != role:
+        raise HTTPException(status_code=403, detail="无权查看其他角色的会话")
+    return state
